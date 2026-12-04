@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { formatMoney } from '../../utils/format.js';
 import { GridSkeleton, EmptyState } from './DepartmentGrid.jsx';
 
@@ -16,17 +16,23 @@ export default function ProductGrid({ products, onAdd, loading }) {
 }
 
 function ProductCard({ product, onAdd }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  // try again if the image for this card changes
+  useEffect(() => setImageFailed(false), [product.image]);
+
   return (
     <button
       onClick={() => onAdd(product)}
       className="group text-left rounded-2xl overflow-hidden bg-white hover:bg-rt-surfacealt border border-rt-border hover:border-rt-orange-400 transition shadow-card hover:shadow-panel flex flex-col"
     >
       <div className="aspect-square w-full overflow-hidden bg-rt-surfacealt">
-        {product.image ? (
+        {product.image && !imageFailed ? (
           <img
             src={product.image}
             alt={product.name}
             loading="lazy"
+            onError={() => setImageFailed(true)}
             className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
           />
         ) : (
